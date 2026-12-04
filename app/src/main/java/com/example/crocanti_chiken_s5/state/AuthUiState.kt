@@ -1,6 +1,6 @@
 package com.example.crocanti_chiken_s5.state
 
-import com.example.crocanti_chiken_s5.data.local.Usuario
+import com.example.crocanti_chiken_s5.data.local.entities.Usuario
 
 sealed class AuthUiState {
     object Idle : AuthUiState()

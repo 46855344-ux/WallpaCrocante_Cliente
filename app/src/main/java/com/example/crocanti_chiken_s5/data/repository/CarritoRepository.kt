@@ -1,7 +1,7 @@
 package com.example.crocanti_chiken_s5.data.repository
 
-import com.example.crocanti_chiken_s5.data.local.CarritoItem
-import com.example.crocanti_chiken_s5.data.local.CarritoItemDao
+import com.example.crocanti_chiken_s5.data.local.dao.CarritoItemDao
+import com.example.crocanti_chiken_s5.data.local.entities.CarritoItem
 import kotlinx.coroutines.flow.Flow
 
 class CarritoRepository(private val dao: CarritoItemDao) {

@@ -1,5 +1,6 @@
 package com.example.crocanti_chiken_s5.ui.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,10 +10,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.crocanti_chiken_s5.data.local.Producto
+import com.example.crocanti_chiken_s5.data.local.entities.Producto
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -21,6 +23,8 @@ fun DetailScreen(
     onBackClick: () -> Unit,
     onAgregarCarrito: () -> Unit
 ) {
+    val context = LocalContext.current
+
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         TopAppBar(
             title = { Text(producto.nombre, color = MaterialTheme.colorScheme.onPrimary) },
@@ -46,11 +50,19 @@ fun DetailScreen(
             Spacer(modifier = Modifier.height(16.dp))
             Text("S/ ${"%.2f".format(producto.precio)}", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             if (producto.enPromocion) {
-                Text("🔥 En promoción", color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("🔥 En promoción especial", color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold)
             }
             Spacer(modifier = Modifier.weight(1f))
             Button(
-                onClick = onAgregarCarrito,
+                onClick = {
+                    onAgregarCarrito()
+                    Toast.makeText(
+                        context,
+                        "¡${producto.nombre} agregado al carrito! 🛒",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(28.dp)
             ) {

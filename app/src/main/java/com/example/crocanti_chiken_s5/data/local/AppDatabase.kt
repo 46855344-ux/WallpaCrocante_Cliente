@@ -4,15 +4,20 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.example.crocanti_chiken_s5.data.local.dao.*
+import com.example.crocanti_chiken_s5.data.local.entities.*
 
 @Database(
     entities = [
         Usuario::class,
         Producto::class,
         CarritoItem::class,
-        Pedido::class
+        Pedido::class,
+        DetallePedido::class,
+        OperacionPendienteEntity::class,
+        SyncMetadataEntity::class
     ],
-    version = 1,
+    version = 6,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -20,6 +25,9 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun productoDao(): ProductoDao
     abstract fun carritoItemDao(): CarritoItemDao
     abstract fun pedidoDao(): PedidoDao
+    abstract fun detallePedidoDao(): DetallePedidoDao
+    abstract fun operacionPendienteDao(): OperacionPendienteDao
+    abstract fun syncMetadataDao(): SyncMetadataDao
 
     companion object {
         @Volatile
@@ -31,7 +39,9 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "crocanti_db"
-                ).build()
+                )
+                    .fallbackToDestructiveMigration(true)
+                    .build()
                 INSTANCE = instance
                 instance
             }

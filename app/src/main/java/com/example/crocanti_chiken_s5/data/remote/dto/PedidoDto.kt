@@ -1,0 +1,31 @@
+package com.example.crocanti_chiken_s5.data.remote.dto
+
+data class PedidoDto(
+    val id: Int? = null,
+    val numeroOrden: String,
+    val total: Double,
+    val tienda: String,
+    val tipoPago: String? = null,
+    val codigoOperacion: String? = null,
+    val direccionEntrega: String? = null,
+    val estado: String = "PENDIENTE",
+    val fecha: String = "",
+    val uuidOperation: String? = null,
+    val usuarioId: Int? = null,
+    val usuarioCorreo: String? = null,
+    val clienteNombre: String? = null,
+    val clienteCorreo: String? = null,
+    val tiendaNombre: String? = null,
+    val tiendaLatitud: Double? = null,
+    val tiendaLongitud: Double? = null,
+    val tipoEntrega: String? = null,
+    val costoDelivery: Double? = null,
+    val telefonoEntrega: String? = null,
+    val latitudEntrega: Double? = null,
+    val longitudEntrega: Double? = null,
+    val repartidorNombre: String? = null,
+    val pagoEstado: String? = null,
+    val pagoBancoConfirmado: Boolean = false,
+    val pagoNroOperacionBanco: String? = null,
+    val detalles: List<DetallePedidoDto> = emptyList()
+)

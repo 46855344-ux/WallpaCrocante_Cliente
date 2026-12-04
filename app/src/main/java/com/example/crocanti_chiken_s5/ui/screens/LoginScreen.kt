@@ -18,7 +18,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.crocanti_chiken_s5.data.local.Usuario
+import com.example.crocanti_chiken_s5.data.local.entities.Usuario
 import com.example.crocanti_chiken_s5.state.AuthUiState
 import com.example.crocanti_chiken_s5.ui.components.AppLogo
 import com.example.crocanti_chiken_s5.ui.components.InputField
@@ -38,7 +38,6 @@ fun LoginScreen(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    // Cuando el login es exitoso, navegar al Home
     when (val state = uiState) {
         is AuthUiState.Success -> {
             LaunchedEffect(state.usuario) {
@@ -48,7 +47,6 @@ fun LoginScreen(
         else -> {}
     }
 
-    // Función para hacer login
     val hacerLogin = {
         keyboardController?.hide()
         focusManager.clearFocus()
@@ -70,7 +68,6 @@ fun LoginScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        // Logo
         AppLogo(size = 100)
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -82,72 +79,100 @@ fun LoginScreen(
             color = MaterialTheme.colorScheme.primary
         )
 
-        Spacer(modifier = Modifier.height(48.dp))
+        Text(
+            "Pide tu pollo favorito y sigue tu entrega en tiempo real.",
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+
+        Spacer(modifier = Modifier.height(40.dp))
 
         Text("Iniciar Sesión", fontSize = 26.sp, fontWeight = FontWeight.Bold)
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
-        // Campo Correo
         InputField(
             value = correo,
-            onValueChange = { correo = it },
+            onValueChange = {
+                correo = it
+                if (uiState is AuthUiState.Error) viewModel.resetState()
+            },
             label = "Correo electrónico",
             modifier = Modifier.fillMaxWidth(),
+            enabled = uiState !is AuthUiState.Loading,
             keyboardType = KeyboardType.Email,
-            imeAction = ImeAction.None
+            imeAction = ImeAction.Next
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Campo Contraseña
         InputField(
             value = clave,
-            onValueChange = { clave = it },
+            onValueChange = {
+                clave = it
+                if (uiState is AuthUiState.Error) viewModel.resetState()
+            },
             label = "Contraseña",
             modifier = Modifier.fillMaxWidth(),
             isPassword = true,
-            imeAction = ImeAction.None
+            enabled = uiState !is AuthUiState.Loading,
+            imeAction = ImeAction.Done
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Text(
+            text = "Mínimo 6 caracteres.",
+            fontSize = 11.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 4.dp, top = 4.dp)
+        )
 
-        // Botón Ingresar
+        Spacer(modifier = Modifier.height(28.dp))
+
         Button(
             onClick = hacerLogin,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp)
-                .pointerInput(Unit) {
-                    detectTapGestures { hacerLogin() }
-                },
+                .height(52.dp),
             shape = RoundedCornerShape(28.dp),
             enabled = uiState !is AuthUiState.Loading &&
                     correo.isNotBlank() &&
                     clave.length >= 6
         ) {
             if (uiState is AuthUiState.Loading) {
-                CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    strokeWidth = 2.5.dp
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text("Ingresando...", fontSize = 16.sp, fontWeight = FontWeight.Bold)
             } else {
-                Text("Ingresar", fontSize = 18.sp)
+                Text("Ingresar", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Botón para ir a Registro
         TextButton(onClick = onIrRegistro) {
             Text("¿No tienes cuenta? Regístrate aquí", color = MaterialTheme.colorScheme.primary)
         }
 
-        // Mostrar error si existe
         if (uiState is AuthUiState.Error) {
             Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                uiState.message,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall
-            )
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    text = uiState.message,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(12.dp)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(50.dp))

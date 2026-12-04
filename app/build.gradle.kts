@@ -1,8 +1,26 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     id("com.google.devtools.ksp") version "2.2.10-2.0.2"
 }
+
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.inputStream().use { localProperties.load(it) }
+}
+val mapsApiKey = localProperties.getProperty("MAPS_API_KEY") ?: ""
+
+// URL del backend. Por defecto loopback + adb reverse.
+// Variante LAN: gradlew assembleDebug -PbaseUrl=http://192.168.18.27:3000/
+val baseUrl = (project.findProperty("baseUrl") as String?) ?: "https://crocanti-ml-eta-pbi-api-backend.onrender.com/"
+// Solo se considera red local cuando la URL es HTTP y no es loopback.
+// Render usa HTTPS público: no debe pedir ACCESS_LOCAL_NETWORK.
+val usaRedLocal = baseUrl.startsWith("http://", ignoreCase = true) &&
+    !baseUrl.contains("127.0.0.1") &&
+    !baseUrl.contains("localhost")
 
 android {
     namespace = "com.example.crocanti_chiken_s5"
@@ -11,13 +29,19 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.crocanti_chiken_s5"
+        applicationId = "com.example.crocanti_chiken_s5.cliente"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Google Maps: la clave se toma de local.properties (MAPS_API_KEY).
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+        buildConfigField("String", "MAPS_API_KEY", "\"$mapsApiKey\"")
+        buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
+        buildConfigField("boolean", "RED_LOCAL", usaRedLocal.toString())
     }
 
     buildTypes {
@@ -33,11 +57,15 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
+    implementation("com.google.maps.android:maps-compose:4.3.0")
+    implementation("com.google.android.gms:play-services-maps:18.2.0")
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
@@ -93,6 +121,13 @@ dependencies {
 
         implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.4")
         implementation("androidx.compose.material:material-icons-extended:1.7.0")
+
+        // Retrofit & Gson
+        implementation("com.squareup.retrofit2:retrofit:2.9.0")
+        implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+
+        // WorkManager
+        implementation("androidx.work:work-runtime-ktx:2.9.0")
 
 
     }

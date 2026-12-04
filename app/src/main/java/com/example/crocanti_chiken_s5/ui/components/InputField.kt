@@ -22,6 +22,7 @@ fun InputField(
     label: String,
     modifier: Modifier = Modifier,
     isPassword: Boolean = false,
+    enabled: Boolean = true,
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: ImeAction = ImeAction.None  // ← NUEVO: Por defecto no hace nada
 ) {
@@ -31,6 +32,7 @@ fun InputField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
+        enabled = enabled,
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         visualTransformation = if (isPassword && !passwordVisible) PasswordVisualTransformation() else VisualTransformation.None,

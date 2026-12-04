@@ -41,7 +41,7 @@ fun SplashScreen(onFinish: () -> Unit) {
             Text("Sabor que cruje", fontSize = 18.sp, color = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.height(48.dp))
             LinearProgressIndicator(
-                progress = { progress },
+                progress = progress,
                 modifier = Modifier.width(200.dp).height(6.dp).clip(RoundedCornerShape(8.dp)),
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
