@@ -33,6 +33,7 @@ import com.example.crocanti_chiken_s5.data.repository.SyncRepository
 import com.example.crocanti_chiken_s5.ui.components.ConnectivityBanner
 import com.example.crocanti_chiken_s5.ui.components.SyncStatusIndicator
 import com.example.crocanti_chiken_s5.viewmodel.SyncViewModel
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,6 +57,15 @@ fun HistorialPedidosScreen(
         sincronizando = true
         syncRepository.sincronizarPendientes()
         sincronizando = false
+    }
+
+    // Mientras el historial está visible, se refrescan los estados para ver
+    // EN_CAMINO / ENTREGADO sin tener que salir y volver a entrar.
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(15_000)
+            syncRepository.actualizarPedidosDelCliente()
+        }
     }
 
     LaunchedEffect(pedidos) {

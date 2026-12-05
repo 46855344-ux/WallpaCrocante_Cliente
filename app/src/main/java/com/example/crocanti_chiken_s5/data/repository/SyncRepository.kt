@@ -55,7 +55,13 @@ class SyncRepository(
             try {
                 val response = apiService.obtenerPedidoPorId(idRemoto)
                 if (response.isSuccessful && response.body() != null) {
-                    Result.success(response.body()!!)
+                    val dto = response.body()!!
+                    // El estado remoto también se guarda en Room para que el
+                    // historial y la pantalla de seguimiento no se queden con
+                    // el estado viejo cuando el repartidor marca EN_CAMINO o
+                    // ENTREGADO.
+                    dto.id?.let { pedidoDao.actualizarEstadoPorIdRemoto(it, dto.estado) }
+                    Result.success(dto)
                 } else {
                     Result.failure(
                         Exception("No se pudo cargar el pedido (código ${response.code()})")
@@ -214,6 +220,24 @@ class SyncRepository(
         }
         return mensaje?.takeIf { it.isNotBlank() }
             ?: "No se pudo cancelar el pedido (código ${response.code()})"
+    }
+
+    /**
+     * Refresca solo el historial del cliente. Se usa mientras la pantalla de
+     * historial está abierta para reflejar los cambios del repartidor sin
+     * descargar catálogo ni promociones.
+     */
+    suspend fun actualizarPedidosDelCliente(): Result<Unit> = withContext(Dispatchers.IO) {
+        if (!asegurarSesion()) {
+            return@withContext Result.failure(
+                Exception("Sin sesión activa: inicia sesión nuevamente.")
+            )
+        }
+        if (descargarPedidosDelCliente()) {
+            Result.success(Unit)
+        } else {
+            Result.failure(Exception("No se pudieron actualizar los pedidos."))
+        }
     }
 
     suspend fun sincronizarPendientes(): Result<Unit> = withContext(Dispatchers.IO) {
